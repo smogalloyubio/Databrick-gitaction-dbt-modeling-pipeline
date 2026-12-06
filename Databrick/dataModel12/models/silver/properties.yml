@@ -1,0 +1,63 @@
+version: 2
+
+models:
+  - name: silver_employees_branch
+    description: "Cleaned silver table joining employees with branch details on BranchID."
+    columns:
+      - name: employee_id
+        description: "Unique employee identifier."
+        data_tests:
+          - unique
+          - not_null 
+          
+      - name: full_name
+        description: "Trimmed full name of the employee."
+        data_tests:
+          - not_null 
+
+      - name: first_name
+        description: "Extracted first name of the employee."
+        data_tests:
+          - not_null 
+          
+      - name: last_name
+        description: "Extracted last name or second name token."
+      - name: position
+        description: "Employee role or job title."
+        data_tests:
+          - not_null 
+
+      - name: hire_date
+        description: "Employee hire date cast to DATE."
+        data_tests:
+          - not_null 
+          
+      - name: tenure_years
+        description: "Years of tenure calculated from hire_date to current_date()."
+        data_tests:
+          - not_null
+          - not_negative
+
+      - name: branch_id
+        description: "Branch identifier linking employee to branch."
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('bronze_dim_branch')
+              field: BranchID
+          - not_negative
+
+      - name: branch_name
+        description: "Branch name or 'Unassigned' when no matching branch exists."
+        data_tests:
+          - not_null
+
+      - name: branch_address
+        description: "Street address of the branch."
+        data_tests:
+          - not_null
+     
+      - name: employee_load_at
+        description: "Source ingestion timestamp from bronze_dim_employees."
+        data_tests:
+          - not_null
