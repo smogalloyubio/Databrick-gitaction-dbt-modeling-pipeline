@@ -8,8 +8,7 @@
 }}
 
 select
-    *,
-    _load_at
+    *
 from {{ source('source', 'customers') }}
 
 {% if is_incremental() %}

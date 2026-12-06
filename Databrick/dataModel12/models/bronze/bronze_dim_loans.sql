@@ -5,8 +5,7 @@
     incremental_strategy='merge'
 )}}
 select 
-    *,
-    _load_at
+    *
 from {{ source('source', 'loans') }}
 
 {% if is_incremental() %}

@@ -7,8 +7,7 @@
 
 
 select 
-    *,
-    _load_at
+    *
 from {{ source('source', 'branch') }}
 
 {% if is_incremental() %}

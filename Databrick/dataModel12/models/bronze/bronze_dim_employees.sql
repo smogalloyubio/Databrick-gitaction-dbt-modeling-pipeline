@@ -3,33 +3,32 @@
         schema='bronze',
         materialized='incremental',
         unique_key='EmployeeID',
-        incremental_strategy='merge'
+        incremental_strategy='merge',
+        tblproperties={
+            'delta.feature.allowColumnDefaults': 'supported'
+        }
     )
 }}
 
 with src as (
     select
-        EmployeeID,
-        Name,
-        Position,
-        BranchID,
-        HireDate,
-        _load_at
+        *
     from {{ source('source', 'employees') }}
+)
 
-    {% if is_incremental() %}
-        where _load_at > (
-            select coalesce(max(_load_at), timestamp '1970-01-01 00:00:00')
-            from {{ this }}
-        )
-    {% endif %}
+{% if is_incremental() %}
+, watermark as (
+    select coalesce(max(_load_at), timestamp '1970-01-01 00:00:00') as max_load_at
+    from {{ this }}
 )
 
 select
-    EmployeeID,
-    Name,
-    Position,
-    BranchID,
-    HireDate,
-    _load_at
+    src.*
 from src
+cross join watermark
+where src._load_at > watermark.max_load_at
+{% else %}
+select
+    *
+from src
+{% endif %}
