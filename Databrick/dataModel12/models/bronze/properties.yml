@@ -1,0 +1,135 @@
+version: 2
+
+models:
+  - name: bronze_dim_branch
+    description: "Incremental bronze table for bank branches."
+    columns:
+      - name: BranchID
+        description: "Primary key for the branch."
+        data_tests:
+          - unique
+          - not_null
+      - name: BranchName
+        description: "Official name of the branch."
+        data_tests:
+          - not_null
+      - name: BranchAddress
+        description: "Physical address of the branch."
+        data_tests:
+          - not_null
+
+      - name: BranchPhoneNumber
+        description: "Contact phone number for the branch."
+        data_tests:
+          - not_null
+
+      - name: _load_at
+        description: "Timestamp when the source record was ingested."
+        data_tests:
+          - not_null
+
+  - name: bronze_dim_customer
+    description: "Incremental bronze table for bank customers."
+    columns:
+      - name: CustomerID
+        description: "Primary key for the customer."
+        data_tests:
+          - unique
+          - not_null
+      - name: DateOfBirth
+        description: "Customer birth date."
+        data_tests:
+          - not_null
+      - name: _load_at
+        description: "Timestamp when the source record was ingested."
+        data_tests:
+          - not_null
+      - name: FirstName
+        description: "Customer's first name."
+        data_tests:
+          - not_null
+      - name: LastName
+        description: "Customer's last name."
+        data_tests:
+          - not_null
+
+      - name: PhoneNumber
+        description: "Customer's contact number."
+        data_tests:
+          - not_null
+       
+
+  - name: bronze_dim_employees
+    description: "Incremental bronze table for bank employees."
+    columns:
+      - name: EmployeeID
+        description: "Primary key for the employee."
+        data_tests:
+          - unique
+          - not_null
+      - name: Name
+        description: "Full name of the employee."
+        data_tests:
+          - not_null
+      - name: Position
+        description: "Employee job title."
+        data_tests:
+          - not_null
+      - name: BranchID
+        description: "Foreign key linking the employee to a branch."
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('bronze_dim_branch')
+              field: BranchID
+      - name: HireDate
+        description: "Date the employee was hired."
+        data_tests:
+          - not_null
+      - name: _load_at
+        description: "Timestamp when the source record was ingested."
+        data_tests:
+          - not_null
+
+  - name: bronze_dim_loans
+    description: "Incremental bronze table for customer loans."
+    columns:
+      - name: LoanID
+        description: "Primary key for the loan."
+        data_tests:
+          - unique
+          - not_null
+      - name: CustomerID
+        description: "Foreign key linking the loan to a customer."
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('bronze_dim_customer')
+              field: CustomerID
+      - name: IssueDate
+        description: "Date the loan was issued."
+        data_tests:
+          - not_null
+      - name: _load_at
+        description: "Timestamp when the source record was ingested."
+        data_tests:
+          - not_null
+
+  - name: bronze_dim_transaction
+    description: "Incremental bronze table for account transactions."
+    columns:
+      - name: TransactionID
+        description: "Primary key for the transaction."
+        data_tests:
+          - unique
+          - not_null
+          
+      - name: TransactionDate
+        description: "Date or timestamp when the transaction occurred."
+        data_tests:
+          - not_null
+
+      - name: _load_at
+        description: "Timestamp when the source record was ingested."
+        data_tests:
+          - not_null
